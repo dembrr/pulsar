@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru" class="mini">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulsar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <!-- Мини-окно из строки меню: только выбранные в настройках графики -->
+  <div id="mini">
+    <div class="mini-row" data-metric="cpu" style="--c: var(--cpu)"><div class="mini-info"><span>CPU<i>· 01</i></span><b id="m-cpu">—</b></div><canvas id="m-cpu-chart"></canvas></div>
+    <div class="mini-row" data-metric="temp" style="--c: var(--temp)"><div class="mini-info"><span>TEMP<i>· 02</i></span><b id="m-temp">—</b></div><canvas id="m-temp-chart"></canvas></div>
+    <div class="mini-row" data-metric="ram" style="--c: var(--ram)"><div class="mini-info"><span>RAM<i>· 03</i></span><b id="m-ram">—</b></div><canvas id="m-ram-chart"></canvas></div>
+    <div class="mini-row" data-metric="disk" style="--c: var(--disk)"><div class="mini-info"><span>DISK<i>· 04</i></span><b id="m-disk">—</b></div><canvas id="m-disk-chart"></canvas></div>
+    <div class="mini-row" data-metric="net" style="--c: var(--net)"><div class="mini-info"><span>NET<i>· 05</i></span><b id="m-net">—</b></div><canvas id="m-net-chart"></canvas></div>
+  </div>
+  <canvas id="front"></canvas>
+  <script src="bodies.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

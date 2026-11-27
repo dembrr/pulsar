@@ -1,0 +1,73 @@
+#!/bin/zsh
+# Сборка Pulsar.app и установка в /Applications (+ автозапуск при входе).
+#   tools/bundle.sh            — собрать и установить
+#   tools/bundle.sh --no-login — без автозапуска
+set -euo pipefail
+
+ROOT=${0:A:h:h}
+APP_ID=app.pulsar.monitor
+VERSION=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/src-tauri/tauri.conf.json" | head -1)
+DEST=/Applications/Pulsar.app
+AGENT=~/Library/LaunchAgents/$APP_ID.plist
+
+echo "→ release-сборка"
+(cd "$ROOT/src-tauri" && cargo build --release)
+
+echo "→ упаковка Pulsar.app"
+BUILD="$ROOT/src-tauri/target/release/bundle-manual/Pulsar.app"
+rm -rf "$BUILD"
+mkdir -p "$BUILD/Contents/MacOS" "$BUILD/Contents/Resources"
+cp "$ROOT/src-tauri/target/release/pulsar" "$BUILD/Contents/MacOS/pulsar"
+cp "$ROOT/src-tauri/icons/icon.icns" "$BUILD/Contents/Resources/icon.icns"
+cat > "$BUILD/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Pulsar</string>
+  <key>CFBundleDisplayName</key><string>Pulsar</string>
+  <key>CFBundleIdentifier</key><string>$APP_ID</string>
+  <key>CFBundleExecutable</key><string>pulsar</string>
+  <key>CFBundleIconFile</key><string>icon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <!-- только строка меню: без иконки в Dock даже на старте -->
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+
+echo "→ локальная подпись"
+codesign --force --deep --sign - "$BUILD"
+
+echo "→ установка в $DEST"
+pkill -x pulsar 2>/dev/null || true
+rm -rf "$DEST"
+cp -R "$BUILD" "$DEST"
+
+if [[ ${1:-} != --no-login ]]; then
+  echo "→ автозапуск при входе ($AGENT)"
+  mkdir -p ~/Library/LaunchAgents
+  cat > "$AGENT" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$APP_ID</string>
+  <key>ProgramArguments</key>
+  <array><string>/usr/bin/open</string><string>-g</string><string>-a</string><string>$DEST</string></array>
+  <key>RunAtLoad</key><true/>
+</dict>
+</plist>
+PLIST
+  launchctl bootout gui/$(id -u)/$APP_ID 2>/dev/null || true
+  launchctl bootstrap gui/$(id -u) "$AGENT"
+fi
+
+echo "→ запуск"
+open "$DEST"
+echo "готово: $DEST"

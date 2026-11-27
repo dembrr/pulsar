@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Настройки</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="drag" data-tauri-drag-region></div>
+  <div class="settings">
+    <div class="title" data-tauri-drag-region>
+      <h1>Pulsar</h1>
+      <p>Настройки мини-окна и строки меню</p>
+    </div>
+    <section class="group">
+      <h2>Графики в окне</h2>
+      <div class="glass" id="mini-opts"></div>
+    </section>
+    <section class="group">
+      <h2>В строке меню</h2>
+      <div class="glass tray">
+        <div class="segmented" id="tray-opts"></div>
+        <div class="preview"><span>Сейчас показывается</span><b id="preview">—</b></div>
+      </div>
+    </section>
+  </div>
+  <script src="settings.js"></script>
+</body>
+</html>

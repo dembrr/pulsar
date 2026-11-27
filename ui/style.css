@@ -1,0 +1,75 @@
+:root {
+  --bg: #07060f;
+  --panel: rgba(18, 14, 36, 0.72);
+  --line: rgba(160, 140, 255, 0.14);
+  --text: #e9e6ff;
+  --dim: #8a84b3;
+  /* Астрономическая палитра: спокойные «звёздные» цвета вместо неона */
+  --cpu: #9cc9ff;   /* ледяной голубой — как Ригель */
+  --temp: #ffb878;  /* тёплый янтарь — как Бетельгейзе */
+  --ram: #b8a8f0;   /* сиреневый туманности */
+  --disk: #86d4c0;  /* бледная бирюза */
+  --disk2: #e6cf96; /* бледное золото */
+  --net: #f0b8cf;   /* розовый туманности Ориона */
+  --net2: #fbecc8;  /* звёздный кремовый */
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --title: var(--font);
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+/* ---------- мини-окно ---------- */
+/* Окно прозрачное: видны только парящие панели */
+html.mini, html.mini body { background: transparent; }
+/* Звёздное небо позади панелей (рисуется в app.js) */
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Тела, пролетающие перед панелями */
+#front { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+#mini {
+  position: relative; z-index: 1; height: 100%; padding: 40px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+/* Стекло: лёгкий светлый оттенок, блик по верхней кромке, тонкая светлая обводка */
+.mini-row {
+  position: relative; overflow: hidden; flex: none;
+  display: flex; align-items: center; gap: 10px; height: 62px;
+  padding: 8px 12px; border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 38%, rgba(255,255,255,0.02) 62%, rgba(255,255,255,0.07) 100%),
+    rgba(14, 14, 28, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 18px rgba(255, 255, 255, 0.05),
+    0 8px 24px rgba(0, 0, 0, 0.22);
+}
+/* Блик-отражение в верхней части стекла */
+.mini-row::after {
+  content: ""; position: absolute; inset: 0 0 50% 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1), transparent);
+}
+/* Числа лежат поверх графика: линия проходит под ними почти погасшей (см. miniFade в app.js) */
+.mini-info {
+  position: relative; z-index: 1; width: 92px; display: flex; flex-direction: column; gap: 2px;
+}
+.mini-info span { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: var(--c); }
+/* номер прибора — как маркировка на панели корабля */
+.mini-info span i { font-style: normal; font-weight: 500; letter-spacing: 0.08em; color: rgba(235, 232, 255, 0.38); margin-left: 3px; }
+.mini-info b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.45); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mini-row canvas { position: absolute; left: 6px; right: 0; top: 6px; bottom: 6px; width: calc(100% - 6px); height: calc(100% - 12px); }
