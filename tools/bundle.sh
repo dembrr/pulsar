@@ -2,6 +2,7 @@
 # Сборка Pulsar.app и установка в /Applications (+ автозапуск при входе).
 #   tools/bundle.sh            — собрать и установить
 #   tools/bundle.sh --no-login — без автозапуска
+#   tools/bundle.sh --universal — универсальная сборка (Apple Silicon + Intel) для выпуска
 set -euo pipefail
 
 ROOT=${0:A:h:h}
@@ -11,7 +12,17 @@ DEST=/Applications/Pulsar.app
 AGENT=~/Library/LaunchAgents/$APP_ID.plist
 
 echo "→ release-сборка"
-(cd "$ROOT/src-tauri" && cargo build --release)
+if [[ " $* " == *" --universal "* ]]; then
+  # для выпуска: один файл и для Apple Silicon, и для Intel
+  echo "  (универсальная: Apple Silicon + Intel)"
+  (cd "$ROOT/src-tauri" && cargo build --release --target aarch64-apple-darwin && cargo build --release --target x86_64-apple-darwin)
+  mkdir -p "$ROOT/src-tauri/target/release"
+  lipo -create -output "$ROOT/src-tauri/target/release/pulsar" \
+    "$ROOT/src-tauri/target/aarch64-apple-darwin/release/pulsar" \
+    "$ROOT/src-tauri/target/x86_64-apple-darwin/release/pulsar"
+else
+  (cd "$ROOT/src-tauri" && cargo build --release)
+fi
 
 echo "→ упаковка Pulsar.app"
 BUILD="$ROOT/src-tauri/target/release/bundle-manual/Pulsar.app"
@@ -41,15 +52,24 @@ cat > "$BUILD/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-echo "→ локальная подпись"
-codesign --force --deep --sign - "$BUILD"
+# Подписываем сертификатом Apple Development, если он есть: подпись тогда одинаковая
+# от сборки к сборке и macOS не сбрасывает разрешение «Универсальный доступ».
+# Без сертификата — локальная подпись (после каждой сборки доступ придётся выдать заново).
+IDENTITY=$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development/ {print $2; exit}')
+if [[ -n $IDENTITY ]]; then
+  echo "→ подпись сертификатом разработчика"
+  codesign --force --deep --options runtime --sign "$IDENTITY" "$BUILD"
+else
+  echo "→ локальная подпись"
+  codesign --force --deep --sign - "$BUILD"
+fi
 
 echo "→ установка в $DEST"
 pkill -x pulsar 2>/dev/null || true
 rm -rf "$DEST"
 cp -R "$BUILD" "$DEST"
 
-if [[ ${1:-} != --no-login ]]; then
+if [[ " $* " != *" --no-login "* ]]; then
   echo "→ автозапуск при входе ($AGENT)"
   mkdir -p ~/Library/LaunchAgents
   cat > "$AGENT" <<PLIST

@@ -51,6 +51,8 @@ function show(p) {
     i.disabled = i.checked && p.mini_metrics.length === 1;
     i.closest('.row').classList.toggle('locked', i.disabled);
   });
+  $('glass').checked = !!p.glass;
+  $('float').checked = p.float !== false;
   document.querySelectorAll('#tray-opts button').forEach((b) => b.classList.toggle('on', b.dataset.m === p.tray_metric));
   updatePreview();
 }
@@ -58,6 +60,8 @@ function show(p) {
 async function save(next) { show(await invoke('set_prefs', { prefs: next })); }
 
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'glass') { save({ ...prefs, glass: e.target.checked }); return; }
+  if (e.target.id === 'float') { save({ ...prefs, float: e.target.checked }); return; }
   if (e.target.name !== 'mini') return;
   const picked = [...document.querySelectorAll('input[name=mini]:checked')].map((x) => x.value);
   save({ ...prefs, mini_metrics: picked });

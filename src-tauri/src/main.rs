@@ -1,3 +1,5 @@
+mod glass;
+
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{HashSet, VecDeque},
@@ -45,6 +47,8 @@ struct Stats {
 struct Prefs {
     tray_metric: String,      // что показывать в строке меню
     mini_metrics: Vec<String>, // какие графики показывать в мини-окне
+    glass: bool,               // стиль: false — прозрачные панели, true — Liquid Glass
+    float: bool,               // панели плавают в невесомости (false — стоят на месте)
 }
 
 impl Default for Prefs {
@@ -52,6 +56,8 @@ impl Default for Prefs {
         Prefs {
             tray_metric: "cpu".into(),
             mini_metrics: METRICS.iter().map(|s| s.to_string()).collect(),
+            glass: false,
+            float: true,
         }
     }
 }
@@ -93,6 +99,19 @@ fn get_prefs(state: tauri::State<AppState>) -> Prefs {
 #[tauri::command]
 fn set_prefs(app: AppHandle, prefs: Prefs) -> Prefs {
     apply_prefs(&app, prefs.sanitized())
+}
+
+/// Liquid Glass: где сейчас панели (координаты окна). Пустой список — стёкла убрать
+#[tauri::command]
+fn glass_layout(window: WebviewWindow, panes: Vec<glass::Pane>) {
+    let Ok(ptr) = window.ns_window() else { return };
+    let ptr = ptr as usize;
+    let _ = window.run_on_main_thread(move || glass::layout(ptr, &panes));
+}
+
+#[tauri::command]
+fn glass_available() -> bool {
+    glass::available()
 }
 
 // Интерфейс спрашивает при старте, виден ли он, чтобы не рисовать впустую
@@ -364,7 +383,7 @@ fn main() {
             prefs: Mutex::new(Prefs::default()),
             mini_hidden_at: Mutex::new(None),
         })
-        .invoke_handler(tauri::generate_handler![history, get_prefs, set_prefs, window_visible])
+        .invoke_handler(tauri::generate_handler![history, get_prefs, set_prefs, window_visible, glass_layout, glass_available])
         .setup(|app| {
             // Живём только в строке меню — без иконки в Dock
             #[cfg(target_os = "macos")]
@@ -389,7 +408,7 @@ fn main() {
             // Окно настроек: заголовок прозрачный, кнопки окна лежат поверх содержимого
             let settings = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
                 .title("Настройки — Pulsar")
-                .inner_size(400.0, 500.0)
+                .inner_size(400.0, 636.0)
                 .resizable(false)
                 .minimizable(false)
                 .maximizable(false)

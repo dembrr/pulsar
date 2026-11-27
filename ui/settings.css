@@ -45,6 +45,7 @@ body::before {
 .row + .row { border-top: 1px solid rgba(255, 255, 255, 0.07); }
 .row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
 .row .name { font-size: 13px; font-weight: 600; color: #fff; width: 44px; }
+.row .name.wide { width: auto; }
 .row .hint { font-size: 12px; color: var(--dim); flex: 1; }
 .row input { display: none; }
 .switch {

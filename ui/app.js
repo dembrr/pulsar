@@ -310,6 +310,35 @@ function applyPrefs(p) {
   document.querySelectorAll('.mini-row').forEach((r) => { r.hidden = !shown.has(r.dataset.metric); });
   miniFade = null; // раскладка поменялась — перемеряем
   panels = null; stars = [];
+  if (!!p.glass !== glassMode) setGlass(!!p.glass);
+  const on = p.float === false ? 0 : 1;
+  if (!prefsSeen) swayAmp = on; // при запуске — сразу в нужном состоянии
+  swayOn = on; prefsSeen = true;
+}
+
+// ---------- Liquid Glass: под панелями — системное стекло macOS (NSGlassEffectView) ----------
+let glassMode = false;
+let prefsSeen = false;
+const GLASS_TINT = [0.03, 0.03, 0.09, 0.22]; // лёгкое затемнение — белые числа читаются на любых обоях
+const r2 = (v) => Math.round(v * 100) / 100;
+let glassSent = '';
+function syncGlass() {
+  if (!glassMode || !panels) return;
+  const panes = panels.map((p) => {
+    const w = p.w * p.s, h = p.h * p.s;
+    return { x: r2(p.x + (p.w - w) / 2), y: r2(p.y + (p.h - h) / 2), w: r2(w), h: r2(h), r: r2(18 * p.s), tint: GLASS_TINT };
+  });
+  const key = JSON.stringify(panes);
+  if (key === glassSent) return; // ничего не сдвинулось — не дёргаем AppKit
+  glassSent = key;
+  invoke('glass_layout', { panes });
+}
+async function setGlass(on) {
+  glassMode = on && (await invoke('glass_available'));
+  document.documentElement.classList.toggle('glass', glassMode);
+  swayRot = glassMode ? 0 : 1;
+  glassSent = '';
+  if (!glassMode) invoke('glass_layout', { panes: [] });
 }
 
 function render(rt, dt) {
@@ -387,16 +416,20 @@ const PHASE_STEP = 2 * Math.asin(Math.min(1, Math.max(0, (PANEL_GAP - NEED_GAP -
 // У покачивания свои часы: идут только пока окно видно — после открытия панели
 // продолжают движение с того же места, без рывка. При первом показе размах плавно нарастает
 let swayT = 0;
+let swayOn = 1;   // тумблер «Плавающие панели»: 1 — плавают, 0 — стоят
+let swayAmp = 1;  // текущий размах: плавно догоняет swayOn, чтобы при переключении не было рывка
+let swayRot = 1; // 0 в режиме Liquid Glass: системное стекло наклонять нельзя
 function swayPanels(dt) {
   swayT += dt;
   const t = swayT;
   const e = Math.min(1, swayT / 1.5);
-  const env = e * e * (3 - 2 * e);
+  swayAmp += (swayOn - swayAmp) * (1 - Math.exp(-dt * 2.5));
+  const env = e * e * (3 - 2 * e) * swayAmp;
   for (const p of panels) {
     const ph = p.i * PHASE_STEP;
     p.dx = env * SWAY.ax * Math.sin(t * SWAY.fx + ph * 0.7 + 1.3);
     p.dy = env * SWAY.ay * Math.sin(t * SWAY.fy + ph);
-    p.rot = env * SWAY.rot * Math.sin(t * SWAY.fr + ph + 0.5); // градусы
+    p.rot = swayRot * env * SWAY.rot * Math.sin(t * SWAY.fr + ph + 0.5); // градусы
     p.s = 1 + env * SWAY.z * Math.sin(t * SWAY.fz + ph * 1.3 + 2);
   }
   // Страховка: если всё же тесно — верхняя панель отходит вверх ровно на недостающее
@@ -646,6 +679,7 @@ function frame(now) {
   const dt = Math.min(0.25, (now - lastFrame) / 1000);
   lastFrame = now;
   drawSky(dt);
+  syncGlass();
   drawFront(dt, panels);
   render(Date.now() - DELAY_MS, dt);
   rafId = requestAnimationFrame(frame);
