@@ -1,4 +1,5 @@
 mod glass;
+mod login;
 
 use serde::{Deserialize, Serialize};
 use std::{
@@ -99,6 +100,22 @@ fn get_prefs(state: tauri::State<AppState>) -> Prefs {
 #[tauri::command]
 fn set_prefs(app: AppHandle, prefs: Prefs) -> Prefs {
     apply_prefs(&app, prefs.sanitized())
+}
+
+/// «Запускать при входе»: "on" | "off" | "approve" | "unavailable"
+#[tauri::command]
+fn login_status() -> String {
+    login::status().into()
+}
+
+#[tauri::command]
+fn set_login(on: bool) -> Result<String, String> {
+    login::set(on).map(String::from)
+}
+
+#[tauri::command]
+fn open_login_settings() {
+    login::open_settings();
 }
 
 /// Liquid Glass: где сейчас панели (координаты окна). Пустой список — стёкла убрать
@@ -383,11 +400,12 @@ fn main() {
             prefs: Mutex::new(Prefs::default()),
             mini_hidden_at: Mutex::new(None),
         })
-        .invoke_handler(tauri::generate_handler![history, get_prefs, set_prefs, window_visible, glass_layout, glass_available])
+        .invoke_handler(tauri::generate_handler![history, get_prefs, set_prefs, window_visible, glass_layout, glass_available, login_status, set_login, open_login_settings])
         .setup(|app| {
             // Живём только в строке меню — без иконки в Dock
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            login::migrate_launch_agent(&app.config().identifier);
 
             let prefs = load_prefs(app.handle());
             *app.state::<AppState>().prefs.lock().unwrap() = prefs.clone();
@@ -408,7 +426,7 @@ fn main() {
             // Окно настроек: заголовок прозрачный, кнопки окна лежат поверх содержимого
             let settings = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
                 .title("Настройки — Pulsar")
-                .inner_size(400.0, 636.0)
+                .inner_size(400.0, 730.0)
                 .resizable(false)
                 .minimizable(false)
                 .maximizable(false)

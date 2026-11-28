@@ -118,13 +118,31 @@ function setVisible(v) {
   if (v && !raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
 }
 
+// ---------- запуск при входе (Объекты входа macOS) ----------
+function showLogin(state) {
+  $('login').checked = state === 'on' || state === 'approve';
+  $('login').disabled = state === 'unavailable';
+  $('login-row').classList.toggle('locked', state === 'unavailable');
+  $('login-hint').innerHTML = state === 'approve' ? '<a href="#" id="login-open">разрешить</a>'
+    : state === 'unavailable' ? 'нужна macOS 13+' : 'после включения мака';
+  $('login-open')?.addEventListener('click', (e) => { e.preventDefault(); invoke('open_login_settings'); });
+}
+$('login').addEventListener('change', async () => {
+  try { showLogin(await invoke('set_login', { on: $('login').checked })); }
+  catch (e) { showLogin(await invoke('login_status')); $('login-hint').textContent = 'ошибка'; console.error(e); }
+});
+
 (async () => {
   show(await invoke('get_prefs'));
+  showLogin(await invoke('login_status'));
   const hist = await invoke('history');
   last = hist[hist.length - 1] || null;
   updatePreview();
   await listen('prefs', (e) => show(e.payload));
   await listen('stats', (e) => { last = e.payload; if (visible) updatePreview(); });
-  await listen('visible', (e) => setVisible(e.payload));
+  await listen('visible', async (e) => {
+    setVisible(e.payload);
+    if (e.payload) showLogin(await invoke('login_status')); // могли поменять в Системных настройках
+  });
   setVisible(await invoke('window_visible'));
 })();
