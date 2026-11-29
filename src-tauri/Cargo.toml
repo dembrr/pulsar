@@ -1,6 +1,6 @@
 [package]
 name = "pulsar"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 
 [build-dependencies]
@@ -14,7 +14,7 @@ sysinfo = "0.40"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSGeometry"] }
 objc2-service-management = { version = "0.3", features = ["SMAppService"] }
-objc2-app-kit = { version = "0.3", features = ["NSGlassEffectView", "NSView", "NSColor", "NSGraphics", "NSResponder", "NSWindow"] }
+objc2-app-kit = { version = "0.3", features = ["NSStatusItem", "NSStatusBarButton", "NSButton", "NSControl", "NSGlassEffectView", "NSView", "NSColor", "NSGraphics", "NSResponder", "NSWindow"] }
 
 [features]
 # Встраиваем интерфейс в бинарник, чтобы работал обычный `cargo run`

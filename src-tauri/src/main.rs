@@ -1,5 +1,6 @@
 mod glass;
 mod login;
+mod trayhl;
 
 use serde::{Deserialize, Serialize};
 use std::{
@@ -232,6 +233,9 @@ fn apply_prefs(app: &AppHandle, prefs: Prefs) -> Prefs {
 fn set_visible(w: &WebviewWindow, visible: bool) {
     let _ = if visible { w.show() } else { w.hide() };
     let _ = w.emit_to(w.label(), "visible", visible);
+    if w.label() == "mini" {
+        trayhl::set(w.app_handle(), TRAY_ID, visible);
+    }
 }
 
 fn show_settings(app: &AppHandle) {
