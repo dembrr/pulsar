@@ -268,7 +268,7 @@ fn toggle_mini(app: &AppHandle, rect: tauri::Rect) {
     let ww = w.outer_size().map(|s| s.width as f64).unwrap_or(640.0);
     let _ = w.set_position(PhysicalPosition::new(
         p.x + s.width / 2.0 - ww / 2.0,
-        p.y + s.height - 30.0, // прозрачные поля окна заходят под строку меню — панели оказываются чуть ниже иконки
+        p.y + s.height - (40.0 - 8.0) * scale, // padding окна 40pt уходит под строку меню — панель в 8pt под иконкой, как системное меню
     ));
     set_visible(&w, true);
     let _ = w.set_focus();
