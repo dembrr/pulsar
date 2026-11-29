@@ -12,9 +12,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = "0.40"
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", features = ["NSGeometry"] }
+objc2-foundation = { version = "0.3", features = ["NSGeometry", "NSArray"] }
 objc2-service-management = { version = "0.3", features = ["SMAppService"] }
-objc2-app-kit = { version = "0.3", features = ["NSStatusItem", "NSStatusBarButton", "NSButton", "NSControl", "NSGlassEffectView", "NSView", "NSColor", "NSGraphics", "NSResponder", "NSWindow"] }
+objc2-app-kit = { version = "0.3", features = ["NSStatusItem", "NSStatusBarButton", "NSButton", "NSControl", "NSAppearance", "objc2-core-graphics", "objc2-quartz-core", "NSGlassEffectView", "NSView", "NSColor", "NSGraphics", "NSResponder", "NSWindow"] }
+objc2-quartz-core = { version = "0.3", features = ["CALayer", "objc2-core-graphics"] }
 
 [features]
 # Встраиваем интерфейс в бинарник, чтобы работал обычный `cargo run`
