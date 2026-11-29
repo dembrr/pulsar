@@ -25,7 +25,7 @@ const METRICS: [&str; 5] = ["cpu", "temp", "ram", "disk", "net"];
 // Размеры мини-окна: отступы сверху/снизу, высота строки графика, зазор между строками
 // Поля вокруг панелей нужны для тени, свечения и будущего покачивания
 const MINI_W: f64 = 372.0; // панель 292 + поля по 40
-const MINI_PAD: f64 = 80.0;
+const MINI_PAD: f64 = 54.0; // padding #mini: 14 сверху + 40 снизу
 const MINI_ROW: f64 = 62.0;
 const MINI_GAP: f64 = 20.0;
 
@@ -268,7 +268,7 @@ fn toggle_mini(app: &AppHandle, rect: tauri::Rect) {
     let ww = w.outer_size().map(|s| s.width as f64).unwrap_or(640.0);
     let _ = w.set_position(PhysicalPosition::new(
         p.x + s.width / 2.0 - ww / 2.0,
-        p.y + s.height - (40.0 - 8.0) * scale, // padding окна 40pt уходит под строку меню — панель в 8pt под иконкой, как системное меню
+        p.y + s.height, // выше строки меню macOS окно не пускает — зазор задаёт верхний padding #mini
     ));
     set_visible(&w, true);
     let _ = w.set_focus();

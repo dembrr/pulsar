@@ -39,7 +39,7 @@ html.mini, html.mini body { background: transparent; }
 /* Тела, пролетающие перед панелями */
 #front { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 #mini {
-  position: relative; z-index: 1; height: 100%; padding: 40px;
+  position: relative; z-index: 1; height: 100%; padding: 14px 40px 40px; /* сверху меньше: macOS не пускает окно выше строки меню, панель должна стоять близко к ней */
   display: flex; flex-direction: column; gap: 20px;
 }
 /* Стекло: лёгкий светлый оттенок, блик по верхней кромке, тонкая светлая обводка */
