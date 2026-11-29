@@ -319,16 +319,18 @@ function applyPrefs(p) {
 // ---------- Liquid Glass: под панелями — системное стекло macOS (NSGlassEffectView) ----------
 let glassMode = false;
 let prefsSeen = false;
-const GLASS_TINT = [0.03, 0.03, 0.09, 0.22]; // лёгкое затемнение — белые числа читаются на любых обоях
+// Без своей подкраски — как у системных меню: прозрачность и тонировку стекла macOS берёт из своих настроек
+// (Оформление → Liquid Glass, «Уменьшить прозрачность») и меняет на лету
 const r2 = (v) => Math.round(v * 100) / 100;
 let glassSent = '';
 function syncGlass() {
   if (!glassMode || !panels) return;
   const panes = panels.map((p) => {
     const w = p.w * p.s, h = p.h * p.s;
-    return { x: r2(p.x + (p.w - w) / 2), y: r2(p.y + (p.h - h) / 2), w: r2(w), h: r2(h), r: r2(18 * p.s), tint: GLASS_TINT };
+    return { x: r2(p.x + (p.w - w) / 2), y: r2(p.y + (p.h - h) / 2), w: r2(w), h: r2(h), r: r2(18 * p.s), tint: null };
   });
-  const key = JSON.stringify(panes);
+  // высота окна тоже в ключе: стёкла AppKit считаются от низа окна, после fit их надо переставить
+  const key = JSON.stringify(panes) + innerHeight;
   if (key === glassSent) return; // ничего не сдвинулось — не дёргаем AppKit
   glassSent = key;
   invoke('glass_layout', { panes });

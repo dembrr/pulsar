@@ -81,3 +81,5 @@ html.glass .mini-row {
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 html.glass .mini-row::after { display: none; }
+/* текст — как в системном меню: чистый белый без теней */
+html.glass .mini-info b { text-shadow: none; }
