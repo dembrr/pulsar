@@ -1,51 +1,52 @@
 # Pulsar ✦
+**English** · [Русский](README.ru.md)
 
-Монитор системы для строки меню macOS в космическом стиле, бортовой компьютер твоего мака.
+A space-themed system monitor for the macOS menu bar. It's your Mac's onboard computer.
 
-Pulsar живёт в строке меню и показывает там загрузку процессора, температуру, память, диск или сеть, на выбор. По клику открывается мини-окно: самого окна не видно, только парящие панели-приборы с живыми графиками. Они покачиваются в невесомости, а позади них мерцает звёздное небо. За стопкой панелей по орбите ходит Луна, вокруг нижней панели летает маленький спутник, иногда пролетают кометы и падающие звёзды.
+Pulsar lives in your menu bar. Choose what it shows there: CPU usage, temperature, memory, disk, or network. Click the icon to open a mini window. You only see floating instrument panels with live graphs. They sway in zero gravity against a twinkling star field. The Moon orbits behind the stack of panels, a small satellite circles the bottom panel, and comets and shooting stars sometimes pass by.
 
-## Установка
+## Install
 
-1. Скачай `Pulsar-…-macOS.zip` со страницы [Releases](https://github.com/dembrr/pulsar/releases) и распакуй.
-2. Перетащи **Pulsar.app** в папку «Программы».
-3. Запусти. macOS скажет, что не может проверить разработчика: приложение не нотаризовано Apple. Открой **Системные настройки → Конфиденциальность и безопасность**, внизу будет строка про Pulsar, нажми **«Всё равно открыть»**. Это нужно сделать один раз.
+1. Download `Pulsar-…-macOS.zip` from [Releases](https://github.com/dembrr/pulsar/releases) and unzip it.
+2. Drag **Pulsar.app** into the Applications folder.
+3. Open the app. macOS will say it can't verify the developer because Apple hasn't notarized the app. Open **System Settings → Privacy & Security**, find the message about Pulsar near the bottom, and click **"Open Anyway"**. You only need to do this once.
 
-Работает на macOS 11 и новее, на Apple Silicon и Intel. Для Liquid Glass нужна macOS 26.
+Pulsar works on macOS 11 and later, on Apple Silicon and Intel. Liquid Glass requires macOS 26.
 
-## Что умеет
+## Features
 
-- **CPU** (общая загрузка и ядра), **температура** процессора (Apple Silicon), **RAM**, **диск** (чтение и запись), **сеть** (↓ ↑)
-- Метрика прямо в строке меню
-- Мини-окно под иконкой показывает только выбранные графики, его высота подстраивается сама
-- **Настройки** (правый клик по иконке → «Настройки…»):
-  - какие графики показывать в окне и какую метрику в строке меню;
-  - **Liquid Glass**: под панелями настоящее системное стекло macOS 26 (`NSGlassEffectView`);
-  - **плавающие панели**: приборы покачиваются в невесомости или стоят на месте;
-  - **запускать при входе**: Pulsar сам добавляется в Объекты входа macOS (macOS 13+).
-- Расходует мало: около 2% CPU, а когда окно скрыто, анимация не рисуется
-- Нет иконки в Dock
+- **CPU** (overall and per-core usage), CPU **temperature** (Apple Silicon), **RAM**, **disk** (reads and writes), **network** (↓ ↑)
+- A metric right in your menu bar
+- The mini window below the icon shows only the graphs you choose and adjusts its height automatically
+- **Settings** (right-click the icon → "Settings…"):
+  - choose which graphs to show in the window and which metric to show in the menu bar;
+  - **Liquid Glass**: real macOS 26 system glass behind the panels (`NSGlassEffectView`);
+  - **floating panels**: let the instruments sway in zero gravity or keep them still;
+  - **launch at login**: Pulsar adds itself to macOS Login Items (macOS 13+).
+- Uses about 2% CPU and skips drawing the animation when the window is hidden
+- No Dock icon
 
-## Стек
+## Stack
 
-[Tauri 2](https://tauri.app) · Rust ([sysinfo](https://crates.io/crates/sysinfo), [objc2](https://crates.io/crates/objc2)) · обычные HTML/CSS/JS без сборщиков и npm · Canvas 2D
+[Tauri 2](https://tauri.app) · Rust ([sysinfo](https://crates.io/crates/sysinfo), [objc2](https://crates.io/crates/objc2)) · plain HTML/CSS/JS without bundlers or npm · Canvas 2D
 
-## Сборка из исходников
+## Build from source
 
-Нужны macOS и [Rust](https://rustup.rs).
+You need macOS and [Rust](https://rustup.rs).
 
 ```sh
 cd src-tauri
 cargo run
 ```
 
-Собрать `Pulsar.app` и установить его в `/Applications`:
+To build `Pulsar.app` and install it in `/Applications`:
 
 ```sh
-tools/bundle.sh                 # --universal — для Apple Silicon и Intel
+tools/bundle.sh                 # --universal — for Apple Silicon and Intel
 ```
 
-Иконки рисует `tools/make_icons.py` (нужен Pillow).
+`tools/make_icons.py` draws the icons (requires Pillow).
 
-## Родственник
+## Sibling app
 
-[Quasar](https://github.com/dembrr/quasar) — история буфера обмена в том же стиле.
+[Quasar](https://github.com/dembrr/quasar) is a clipboard history app in the same style.
